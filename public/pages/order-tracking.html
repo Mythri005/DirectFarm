@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order - DirectFarm</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <style>
+        .tracking-container {
+            max-width: 800px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+        }
+        .tracking-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .tracking-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .tracking-result {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .order-status-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+        .order-status-timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #ddd;
+            z-index: 0;
+        }
+        .status-step {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            background: white;
+            padding: 0 10px;
+            color: #999;
+        }
+        .status-step::before {
+            content: '○';
+            display: block;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .status-step.completed::before {
+            content: '✓';
+            background: #4caf50;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            line-height: 24px;
+        }
+        .status-step.active {
+            color: #ff9800;
+            font-weight: bold;
+        }
+        .status-step.active::before {
+            content: '●';
+            color: #ff9800;
+            font-size: 24px;
+        }
+        .order-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        .order-info p {
+            margin: 8px 0;
+        }
+        .status-pending { color: #ff9800; }
+        .status-confirmed { color: #2196f3; }
+        .status-processing { color: #9c27b0; }
+        .status-shipped { color: #00bcd4; }
+        .status-delivered { color: #4caf50; }
+        .status-cancelled { color: #f44336; }
+    </style>
+</head>
+<body>
+    <nav class="dashboard-nav">
+        <div class="container">
+            <div class="logo">
+                <h2>🌱 DirectFarm</h2>
+            </div>
+            <div class="nav-menu">
+                <button onclick="window.location.href='/'" class="btn-logout">Back to Home</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tracking-container">
+        <h1>Track Your Order</h1>
+        <div class="tracking-form">
+            <input type="text" id="orderNumber" placeholder="Enter Order Number (e.g., ORD-1234567890-123)">
+            <button onclick="trackOrder()" class="btn btn-primary">Track Order</button>
+        </div>
+        
+        <div id="trackingResult" class="tracking-result" style="display:none;">
+            <div class="order-status-timeline" id="timeline">
+                <div class="status-step" data-status="pending">Order Placed</div>
+                <div class="status-step" data-status="confirmed">Confirmed</div>
+                <div class="status-step" data-status="processing">Processing</div>
+                <div class="status-step" data-status="shipped">Shipped</div>
+                <div class="status-step" data-status="delivered">Delivered</div>
+            </div>
+            <div id="orderDetails"></div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        // Check if order number is in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderParam = urlParams.get('order');
+        if (orderParam) {
+            document.getElementById('orderNumber').value = orderParam;
+            trackOrder();
+        }
+        
+        async function trackOrder() {
+            const orderNumber = document.getElementById('orderNumber').value;
+            if (!orderNumber) {
+                alert('Please enter order number');
+                return;
+            }
+            
+            try {
+                const result = await apiRequest(`/api/orders/track/${orderNumber}`, 'GET');
+                
+                if (result.success && result.order) {
+                    document.getElementById('trackingResult').style.display = 'block';
+                    displayOrderStatus(result.order);
+                } else {
+                    alert('Order not found');
+                    document.getElementById('trackingResult').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error tracking order:', error);
+                alert('Error tracking order. Please try again.');
+            }
+        }
+        
+        function displayOrderStatus(order) {
+            const statuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
+            const currentIndex = statuses.indexOf(order.status);
+            
+            // Update timeline steps
+            document.querySelectorAll('.status-step').forEach((step, index) => {
+                step.classList.remove('completed', 'active');
+                if (index < currentIndex) {
+                    step.classList.add('completed');
+                } else if (index === currentIndex) {
+                    step.classList.add('active');
+                }
+            });
+            
+            // Display order details
+            document.getElementById('orderDetails').innerHTML = `
+                <div class="order-info">
+                    <h3>Order Details</h3>
+                    <p><strong>Order Number:</strong> ${order.order_number}</p>
+                    <p><strong>Product:</strong> ${order.crop_name}</p>
+                    <p><strong>Quantity:</strong> ${order.quantity} kg</p>
+                    <p><strong>Total Amount:</strong> ₹${order.total_price}</p>
+                    <p><strong>Farmer:</strong> ${order.farmer_name}</p>
+                    <p><strong>Farmer Contact:</strong> ${order.farmer_phone || 'Not available'}</p>
+                    <p><strong>Status:</strong> <span class="status-${order.status}">${order.status.toUpperCase()}</span></p>
+                    <p><strong>Order Date:</strong> ${new Date(order.order_date).toLocaleString()}</p>
+                    ${order.delivery_date ? `<p><strong>Expected Delivery:</strong> ${new Date(order.delivery_date).toLocaleDateString()}</p>` : ''}
+                </div>
+            `;
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+    "prices": [
+        {"crop": "Rice", "price": 45, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Wheat", "price": 35, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Tomato", "price": 30, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Potato", "price": 25, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Onion", "price": 40, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Apple", "price": 120, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Mango", "price": 80, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Banana", "price": 50, "unit": "dozen", "location": "National", "date": "2024-01-15"},
+        {"crop": "Carrot", "price": 40, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Cabbage", "price": 25, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Cauliflower", "price": 35, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Brinjal", "price": 30, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Spinach", "price": 20, "unit": "bunch", "location": "National", "date": "2024-01-15"},
+        {"crop": "Cucumber", "price": 25, "unit": "kg", "location": "National", "date": "2024-01-15"},
+        {"crop": "Pumpkin", "price": 20, "unit": "kg", "location": "National", "date": "2024-01-15"}
+    ],
+    "categories": ["Vegetables", "Fruits", "Grains", "Spices"]
+}

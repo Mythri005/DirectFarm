@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Products - DirectFarm</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+    <nav class="dashboard-nav">
+        <div class="container">
+            <div class="logo">
+                <h2>🌱 DirectFarm</h2>
+            </div>
+            <div class="nav-menu">
+                <span>Welcome, <span id="userName"></span> 🛒</span>
+                <a href="cart.html" class="cart-link">🛒 Cart (<span id="cartCount">0</span>)</a>
+                <a href="customer-dashboard.html">My Orders</a>
+                <button onclick="logout()" class="btn-logout">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="products-container">
+        <div class="container">
+            <div class="products-header">
+                <h1>Fresh Farm Products</h1>
+                <p>Direct from farmers - No middlemen</p>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filters-bar">
+                <input type="text" id="searchInput" placeholder="Search products..." onkeyup="searchProducts()">
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="Vegetables">🥬 Vegetables</option>
+                    <option value="Fruits">🍎 Fruits</option>
+                    <option value="Grains">🌾 Grains</option>
+                    <option value="Spices">🌶️ Spices</option>
+                    <option value="Dairy">🥛 Dairy</option>
+                </select>
+                <input type="number" id="minPrice" placeholder="Min Price">
+                <input type="number" id="maxPrice" placeholder="Max Price">
+                <button onclick="filterProducts()" class="btn btn-secondary" id="applyFilterBtn">🔍 Apply Filters</button>
+                <button onclick="resetFilters()" class="btn btn-primary" id="resetFilterBtn">🔄 Reset</button>
+            </div>
+            
+            <!-- Products Grid -->
+            <div id="productsGrid" class="products-grid">
+                <div class="loading">Loading products...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/customer.js"></script>
+    <script src="/js/cart.js"></script>
+    
+    <!-- Reset filters function -->
+    <script>
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = 'all';
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            filterProducts();
+        }
+        
+        // Add event listeners for Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                filterProducts();
+            }
+        });
+        
+        document.getElementById('minPrice').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                filterProducts();
+            }
+        });
+        
+        document.getElementById('maxPrice').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                filterProducts();
+            }
+        });
+    </script>
+</body>
+</html>

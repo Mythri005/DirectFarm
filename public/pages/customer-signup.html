@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Signup - DirectFarm</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>🛍️ Create Account</h1>
+                <p>Start buying fresh farm produce</p>
+            </div>
+            
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" required placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" required placeholder="customer@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" required placeholder="9876543210">
+                </div>
+                
+                <div class="form-group">
+                    <label>Delivery Address</label>
+                    <textarea id="address" rows="2" required placeholder="Your complete address"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Create a password">
+                </div>
+                
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirm_password" required placeholder="Confirm your password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Already have an account? <a href="customer-login.html">Login here</a></p>
+                <a href="/">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (document.getElementById('password').value !== document.getElementById('confirm_password').value) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                password: document.getElementById('password').value
+            };
+            
+            const result = await apiRequest('/api/auth/register/customer', 'POST', data);
+            
+            if (result.success) {
+                localStorage.setItem('token', result.token);
+                localStorage.setItem('userType', 'customer');
+                localStorage.setItem('userName', result.customer.name);
+                alert('Registration successful!');
+                window.location.href = 'products.html';
+            } else {
+                alert(result.message || 'Registration failed');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - DirectFarm</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+    <nav class="dashboard-nav">
+        <div class="container">
+            <div class="logo">
+                <h2>🌱 DirectFarm</h2>
+            </div>
+            <div class="nav-menu">
+                <span>Welcome, <span id="userName"></span> 👨‍🌾</span>
+                <a href="farmer-dashboard.html">Dashboard</a>
+                <button onclick="logout()" class="btn-logout">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="form-container">
+        <div class="form-card">
+            <h2>➕ Add New Product</h2>
+            <p class="subtitle">List your fresh produce for customers</p>
+            
+            <form id="addProductForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Crop Name *</label>
+                    <input type="text" id="crop_name" name="crop_name" required placeholder="e.g., Organic Tomatoes">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Vegetables">🥬 Vegetables</option>
+                            <option value="Fruits">🍎 Fruits</option>
+                            <option value="Grains">🌾 Grains</option>
+                            <option value="Spices">🌶️ Spices</option>
+                            <option value="Dairy">🥛 Dairy</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Unit *</label>
+                        <select id="unit" name="unit">
+                            <option value="kg">Kilogram (kg)</option>
+                            <option value="gram">Gram (g)</option>
+                            <option value="dozen">Dozen</option>
+                            <option value="bunch">Bunch</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₹) *</label>
+                        <input type="number" id="price" name="price" step="0.01" required placeholder="e.g., 40">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" id="quantity" name="quantity" step="0.01" required placeholder="e.g., 100">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Farm Location *</label>
+                    <input type="text" id="location" name="location" required placeholder="e.g., Nashik, Maharashtra">
+                </div>
+                
+                <div class="form-group">
+                    <label>Product Description</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Describe your product (organic, fresh, etc.)"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <input type="file" id="image" name="image" accept="image/*">
+                    <small>Upload a photo of your product (optional)</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">➕ Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        // Set user name
+        const userName = localStorage.getItem('userName');
+        if (userName) document.getElementById('userName').innerText = userName;
+        
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const userType = localStorage.getItem('userType');
+        if (!token || userType !== 'farmer') {
+            window.location.href = 'farmer-login.html';
+        }
+
+        // Debug: Log token to verify
+        console.log('Token exists:', !!token);
+        console.log('User Type:', userType);
+        
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            console.log('Form submitted!');
+            
+            const formData = new FormData();
+            formData.append('crop_name', document.getElementById('crop_name').value);
+            formData.append('category', document.getElementById('category').value);
+            formData.append('price', document.getElementById('price').value);
+            formData.append('quantity', document.getElementById('quantity').value);
+            formData.append('unit', document.getElementById('unit').value);
+            formData.append('location', document.getElementById('location').value);
+            formData.append('description', document.getElementById('description').value);
+            
+            const imageFile = document.getElementById('image').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+                console.log('Image selected:', imageFile.name);
+            } else {
+                console.log('No image selected');
+            }
+            
+            // Log form data contents
+            for (let pair of formData.entries()) {
+                console.log(pair[0] + ': ' + pair[1]);
+            }
+            
+            try {
+                console.log('Sending request to: /api/farmer/add-product');
+                const result = await apiRequest('/api/farmer/add-product', 'POST', formData, true);
+                console.log('Response:', result);
+                
+                if (result.success) {
+                    alert('✅ Product added successfully!');
+                    window.location.href = 'farmer-dashboard.html';
+                } else {
+                    alert('❌ Failed to add product: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error details:', error);
+                alert('❌ Error: ' + error.message);
+            }
+        });
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

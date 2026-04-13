@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - DirectFarm</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+    <nav class="dashboard-nav">
+        <div class="container">
+            <div class="logo">
+                <h2>🌱 DirectFarm</h2>
+            </div>
+            <div class="nav-menu">
+                <span>Welcome, <span id="userName"></span> 🛒</span>
+                <a href="products.html">Browse Products</a>
+                <a href="cart.html">🛒 Cart</a>
+                <button onclick="logout()" class="btn-logout">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="container">
+            <h1>My Orders</h1>
+            <div id="ordersList" class="orders-list"></div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/customer.js"></script>
+</body>
+</html>
